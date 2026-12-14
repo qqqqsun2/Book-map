@@ -573,7 +573,7 @@ cv.onpointerup=e=>{
   const hit=boxes.find(q=>q.i&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h);
   let id=hit&&hit.i;
   if(!id){let m=20;all.forEach(b=>{const d=Math.hypot(sx(b)-p.x,sy(b)-p.y);if(d<m){m=d;id=b.i}})}
-  if(id)pick(id);else if(sel)reset();
+    if(id)pick(id);else if(sel){sel=null;$('panel').textContent=HELP;draw()}
 };
 cv.onpointercancel=e=>P.delete(e.pointerId);
 cv.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoom(e.deltaY<0?1.15:.87,p.x,p.y)},{passive:false});
