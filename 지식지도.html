@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인류 지식 나이테 지도</title>
+<style>
+:root{--bg:#fff;--ink:#191919;--sub:#6b6b6b;--line:#ddd;--acc:#1f6fc4;--anc:#a86400;--des:#2f7d32}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1b1b;--ink:#eee;--sub:#999;--line:#3a3a3a;--acc:#6db3f2;--anc:#f0b04f;--des:#81c784}}
+body{margin:0;padding:8px;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:14px}
+#bar{display:flex;gap:6px}
+input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+#q{flex:1;min-width:0;cursor:text}
+#cv{display:block;width:100%;height:68vh;margin-top:8px;border:1px solid var(--line);border-radius:12px;touch-action:none}
+#msg{color:#d33;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="bar">
+<input id="q" placeholder="책·저자 검색 후 엔터">
+<button id="zi">+</button><button id="zo">−</button><button id="rs">전체</button>
+</div>
+<div id="msg"></div>
+<canvas id="cv"></canvas>
+<div id="panel"></div>
+
+<script>
+const raw=`#동양사상
+e1|역경|주 왕조|-900
+e2|논어|공자 학파|-450|e1:i
+e3|묵자|묵가|-390|e2:r
+e4|도덕경|노자|-400
+e5|장자|장주|-300|e4
+e6|맹자|맹자|-300|e2,e3:r
+e7|순자|순자|-250|e2,e6:r
+e8|한비자|한비|-230|e7,e4:i
+e9|손자병법|손무|-500
+e10|대학|유가|-300|e2
+e11|중용|자사 전승|-300|e2
+e12|춘추번로|동중서|-130|e2,e1:i
+e13|논형|왕충|80|e12:r
+e14|노자주|왕필|240|e4:c
+e15|장자주|곽상|300|e5:c
+e16|태극도설|주돈이|1070|e1:c
+e17|정몽|장재|1076|e1:i
+e18|사서집주|주희|1190|e2:c,e6:c,e10:c,e11:c,e16,e17
+e19|상산전집|육구연|1212|e6,e18:r
+e20|전습록|왕양명|1518|e19,e18:r
+e21|명이대방록|황종희|1663|e20:i,e6:i
+e22|성학십도|이황|1568|e18,e16
+e23|성학집요|이이|1575|e18,e10
+e24|성호사설|이익|1760|e22:i
+e25|목민심서|정약용|1818|e24,e2:i
+e26|맹자자의소증|대진|1777|e6:c,e18:r
+e27|대동서|강유위|1902|e2:i
+e28|선의 연구|니시다 기타로|1911|r16:i,p34:i
+#종교
+r1|리그베다|고대 인도|-1500
+r2|우파니샤드|인도 현자들|-700|r1
+r3|바가바드 기타|전승|-200|r2
+r4|브라흐마 수트라 주해|샹카라|800|r2:c,r3:i
+r5|스리 바샤|라마누자|1100|r2:c,r4:r
+r6|팔리 삼장|초기 불교|-100|r2:r
+r7|반야경|대승 불교|-50|r6
+r8|법화경|대승 불교|100|r7
+r9|화엄경|대승 불교|300|r7
+r10|중론|용수|200|r7,r6:i
+r11|유가사지론|미륵·무착 전승|350|r6:i
+r12|유식삼십송|세친|400|r11
+r13|대승기신론|마명(전)|550|r12:i
+r14|대승기신론소|원효|670|r13:c,r10:i
+r15|화엄일승법계도|의상|668|r9:c
+r16|육조단경|혜능 전승|780|r7:i
+r17|수심결|지눌|1200|r16
+r18|선가귀감|휴정|1564|r17
+r19|타나크|히브리 전승|-500
+r20|미슈나|유다 하나시 편|200|r19:c
+r21|탈무드|랍비들|500|r20:c
+r22|당혹자를 위한 안내서|마이모니데스|1190|r21:i,p4:i
+r23|신약성서|초대 교회|100|r19
+r25|고백록|아우구스티누스|400|r23,p10:i
+r24|신국론|아우구스티누스|426|r25,p2:i
+r26|신학대전|아퀴나스|1270|r25,p4,r22:i
+r27|그리스도를 본받아|토마스 아 켐피스|1427|r23:i
+r28|95개조 반박문|루터|1517|r25:i,r26:r
+r29|기독교 강요|칼뱅|1536|r28,r25
+r30|교회 교의학|바르트|1932|r29
+r31|꾸란|이슬람|650|r19:i,r23:i
+r32|사히흐 알부하리|부하리|860|r31:c
+r33|종교학의 부흥|가잘리|1100|r31:c,r32
+r34|마스나비|루미|1270|r31:i
+r35|동경대전|최제우|1880|e2:i
+#서양철학
+p1|파르메니데스 단편|파르메니데스|-480
+p2|국가|플라톤|-375|p1:i
+p3|니코마코스 윤리학|아리스토텔레스|-340|p2:r
+p4|형이상학|아리스토텔레스|-330|p2:r,p1:i
+p5|오르가논|아리스토텔레스|-340|p2
+p6|메노이케우스 편지|에피쿠로스|-300
+p7|담화록|에픽테토스|108
+p8|명상록|아우렐리우스|175|p7
+p9|피론주의 개요|섹스투스|200
+p10|엔네아데스|플로티노스|270|p2
+p11|철학의 위안|보에티우스|524|p2,p10
+p12|치유의 서|이븐 시나|1020|p4:c,p10:i
+p13|아리스토텔레스 주해|이븐 루시드|1180|p4:c,p12:r
+p14|논리학 대전|오컴|1323|p5,r26:r
+p15|수상록|몽테뉴|1580|p9:i
+p16|신기관|베이컨|1620|p5:r
+p17|방법서설|데카르트|1637|p15:i
+p18|성찰|데카르트|1641|p17,r25:i
+p19|팡세|파스칼|1670|p18:r,p15:i
+p20|에티카|스피노자|1677|p18,r22:i
+p21|모나드론|라이프니츠|1714|p18,p20:r
+p22|인간지성론|로크|1689|p18:r,p16
+p23|인간 지식의 원리론|버클리|1710|p22:r
+p24|인성론|흄|1739|p22,p23
+p25|순수이성비판|칸트|1781|p24:r,p21:r
+p26|실천이성비판|칸트|1788|p25
+p27|전체 지식학의 기초|피히테|1794|p25
+p28|정신현상학|헤겔|1807|p27,p20:i
+p29|의지와 표상의 세계|쇼펜하우어|1819|p25,r2:i,p28:r
+p30|죽음에 이르는 병|키르케고르|1849|p28:r
+p31|기독교의 본질|포이어바흐|1841|p28:r
+p32|도덕의 계보|니체|1887|p29:r
+p33|공리주의|밀|1861|g15
+p34|실용주의|제임스|1907|p22:i,s13
+p35|논리 연구|후설|1900|p18:i
+p36|존재와 시간|하이데거|1927|p35,p30:i
+p37|존재와 무|사르트르|1943|p36
+p38|제2의 성|보부아르|1949|p37,p28:i
+p39|지각의 현상학|메를로퐁티|1945|p35
+p40|진리와 방법|가다머|1960|p36
+p41|개념표기법|프레게|1879|p5:r
+p42|논리철학논고|비트겐슈타인|1921|p41,m22
+p43|철학적 탐구|비트겐슈타인|1953|p42:r
+p44|언어, 논리, 진리|에이어|1936|p42,p24
+p45|말과 행위|오스틴|1962|p43:i
+p46|말과 사물|푸코|1966|p32,p36:i
+p47|그라마톨로지|데리다|1967|p36,p35:r,s10:r
+p48|차이와 반복|들뢰즈|1968|p32,p20
+#수학
+m1|원론|유클리드|-300
+m2|원뿔곡선론|아폴로니오스|-200|m1
+m3|방법|아르키메데스|-250|m1
+m4|산술|디오판토스|250
+m5|구장산술|한대 편찬|-100
+m6|구장산술 주|유휘|263|m5:c
+m7|브라마스푸타싯단타|브라마굽타|628
+m8|대수학|알콰리즈미|820|m7:i,m1:i
+m9|산반서|피보나치|1202|m8
+m10|아르스 마그나|카르다노|1545|m8
+m11|기하학|데카르트|1637|m2,m10
+m12|확률 서신|파스칼·페르마|1654
+m13|추측술|베르누이|1713|m12
+m14|무한해석 입문|오일러|1748|m11
+m15|확률의 해석 이론|라플라스|1812|m13
+m16|정수론 연구|가우스|1801|m4:i
+m17|평행선 이론 연구|로바쳅스키|1840|m1:r
+m18|기하학의 기초 가설|리만|1854|m16:i,m1:r
+m19|사고의 법칙|불|1854|p5
+m20|집합론 논문|칸토어|1874
+m21|기하학 기초론|힐베르트|1899|m1,m18
+m22|수학 원리|러셀·화이트헤드|1910|p41,m20
+m23|불완전성 정리|괴델|1931|m22:r,m21:r
+m24|확률론의 기초|콜모고로프|1933|m15
+m25|게임이론과 경제행동|폰노이만 외|1944
+m26|수학 원론|부르바키|1939|m21,m20
+#자연과학
+n1|자연학|아리스토텔레스|-340
+n2|알마게스트|프톨레마이오스|150|m1,n1:i
+n3|광학의 서|이븐 알하이삼|1021|n2:r
+n4|천구의 회전|코페르니쿠스|1543|n2:r
+n5|신천문학|케플러|1609|n4
+n6|두 우주 체계 대화|갈릴레이|1632|n4,n1:r
+n7|프린키피아|뉴턴|1687|n5,n6,m11:i
+n8|광학|뉴턴|1704|n3:i
+n9|해석역학|라그랑주|1788|n7
+n10|화학 원론|라부아지에|1789
+n11|화학 철학의 새 체계|돌턴|1808|n10
+n12|화학의 원리|멘델레예프|1869|n11
+n13|불의 동력에 관한 고찰|카르노|1824
+n14|전기의 실험 연구|패러데이|1839
+n15|전자기론|맥스웰|1873|n14,n9:i
+n16|특수상대성 논문|아인슈타인|1905|n15,n7:r
+n17|일반상대성이론|아인슈타인|1916|n16,m18:i
+n18|복사 법칙 논문|플랑크|1900|n13:i
+n19|원자 구조 논문|보어|1913|n18
+n20|양자역학의 원리|디랙|1930|n19,n16
+n21|파인만 물리학 강의|파인만|1964|n20
+n22|자연의 체계|린네|1735
+n23|동물 철학|라마르크|1809|n22
+n24|지질학 원리|라이엘|1830
+n25|종의 기원|다윈|1859|n24:i,q3:i,n23:r
+n26|식물 잡종 실험|멘델|1866
+n27|생명이란 무엇인가|슈뢰딩거|1944|n20:i,n26
+n28|DNA 구조 논문|왓슨·크릭|1953|n27,n26
+n29|이기적 유전자|도킨스|1976|n25,n28
+n30|대륙과 해양의 기원|베게너|1915|n24
+n31|침묵의 봄|카슨|1962
+n32|은하 적색편이 논문|허블|1929|n17:i
+n33|시간의 역사|호킹|1988|n17,n20
+#의학
+h1|히포크라테스 전집|히포크라테스 학파|-400
+h2|황제내경|전국~한대|-100|e1:i
+h3|상한론|장중경|200|h2
+h4|갈레노스 의학서|갈레노스|180|h1
+h5|의학정전|이븐 시나|1025|h4
+h6|인체의 구조|베살리우스|1543|h4:r
+h7|심장과 혈액의 운동|하비|1628|h6,h4:r
+h8|본초강목|이시진|1596|h2:i
+h9|동의보감|허준|1610|h2,h3
+h10|동의수세보원|이제마|1894|h9:r
+h11|실험의학 서설|베르나르|1865|h7
+h12|세포병리학|피르호|1858
+h13|결핵균 논문|코흐|1882
+h14|종두 연구|제너|1798
+#컴퓨터
+c1|해석기관 주석|러브레이스|1843
+c2|계산 가능한 수|튜링|1936|m23
+c3|계전기 회로 분석|섀넌|1937|m19
+c4|통신의 수학 이론|섀넌|1948|c3
+c5|EDVAC 보고서 초안|폰노이만|1945|c2:i
+c6|사이버네틱스|위너|1948
+c7|계산 기계와 지능|튜링|1950|c2
+c8|신경활동의 논리 계산|매컬럭·피츠|1943|m19,c2:i
+c9|퍼셉트론 논문|로젠블랫|1958|c8
+c10|통사 구조|촘스키|1957
+c11|컴퓨터 프로그래밍의 예술|커누스|1968|c5
+c12|관계형 모델 논문|코드|1970
+c13|C 프로그래밍 언어|커니핸·리치|1978
+c14|오류 역전파 논문|루멜하트 외|1986|c9
+c15|어텐션 논문|바스와니 외|2017|c14
+#정치·법
+g1|정치학|아리스토텔레스|-330|p2:r
+g2|국가론|키케로|-51|p2
+g3|아르타샤스트라|카우틸랴|-200
+g4|정관정요|오긍|720|e2:i
+g5|군주론|마키아벨리|1532
+g6|전쟁과 평화의 법|그로티우스|1625
+g7|리바이어던|홉스|1651|g5:i
+g8|통치론|로크|1689|g7:r
+g9|법의 정신|몽테스키외|1748|g8,g1:i
+g10|사회계약론|루소|1762|g7:r,g8:i
+g11|상식|페인|1776|g8
+g12|연방주의자 논집|해밀턴 외|1788|g9,g8
+g13|프랑스 혁명 성찰|버크|1790|g10:r
+g14|여성의 권리 옹호|울스턴크래프트|1792|g10:r
+g15|도덕과 입법의 원리|벤담|1789
+g16|미국의 민주주의|토크빌|1835|g9
+g17|자유론|밀|1859|g15,g16:i
+g18|전쟁론|클라우제비츠|1832
+g19|공산당 선언|마르크스·엥겔스|1848|p28:i
+g20|제국주의론|레닌|1917|q5
+g21|옥중수고|그람시|1935|g19,g5:i
+g22|전체주의의 기원|아렌트|1951
+g23|열린 사회와 그 적들|포퍼|1945|p2:r,g19:r
+g24|정의론|롤스|1971|g10,p26,g15:r
+g25|아나키, 국가, 유토피아|노직|1974|g8,g24:r
+#경제
+q1|경제표|케네|1758
+q2|국부론|스미스|1776|q1,g8:i
+q3|인구론|맬서스|1798|q2
+q4|정치경제학 원리|리카도|1817|q2
+q5|자본론|마르크스|1867|q4:r,q2:r,p28:i
+q6|순수경제학 요론|발라|1874
+q7|경제학 원리|마셜|1890|q4
+q8|유한계급론|베블런|1899
+q9|경제발전의 이론|슘페터|1911|q6,q5:i
+q10|고용·이자 일반이론|케인스|1936|q7:r,q3:i
+q11|거대한 전환|폴라니|1944|q2:r
+q12|노예의 길|하이에크|1944|q2,q10:r
+q13|자본주의와 자유|프리드먼|1962|q12:i
+q14|자본주의·사회주의·민주주의|슘페터|1942|q9
+q15|빈곤과 기근|센|1981
+q16|21세기 자본|피케티|2013|q5:i
+q17|전망이론 논문|카너먼·트버스키|1979|m25:r
+#사회·심리
+s1|역사서설|이븐 할둔|1377
+s2|실증철학 강의|콩트|1830
+s3|자살론|뒤르켐|1897|s2
+s4|프로테스탄트 윤리|베버|1905|q5:r,r29:i
+s5|증여론|모스|1925|s3
+s9|꿈의 해석|프로이트|1899
+s10|일반언어학 강의|소쉬르|1916
+s6|야생의 사고|레비스트로스|1962|s5,s10
+s7|계몽의 변증법|호르크하이머·아도르노|1944|q5,s4,s9
+s8|의사소통행위이론|하버마스|1981|s7,s4
+s11|원형과 무의식|융|1954|s9:r
+s12|에크리|라캉|1966|s9,s10
+s13|심리학의 원리|제임스|1890
+s14|조건반사|파블로프|1927
+s15|과학과 인간 행동|스키너|1953|s14
+s16|아동 지능의 기원|피아제|1936
+s17|사고와 언어|비고츠키|1934|s16:r
+s18|에밀|루소|1762
+s19|민주주의와 교육|듀이|1916|s18,p34
+s20|페다고지|프레이리|1968|q5:i
+s21|감시와 처벌|푸코|1975|p32
+s22|구별짓기|부르디외|1979|q5:i,s4
+s23|오리엔탈리즘|사이드|1978|s21,g21:i
+#역사
+i1|역사|헤로도토스|-430
+i2|펠로폰네소스 전쟁사|투키디데스|-400|i1:r
+i3|사기|사마천|-91|e2:i
+i4|한서|반고|92|i3
+i5|정사 삼국지|진수|290|i3
+i6|영웅전|플루타르코스|100|i1:i
+i7|연대기|타키투스|116
+i8|자치통감|사마광|1084|i3:i
+i9|자치통감강목|주희|1172|i8,e2:i
+i10|삼국사기|김부식|1145|i3
+i11|삼국유사|일연|1281|i10:i
+i12|고려사|정인지 외|1451|i3
+i13|조선왕조실록|춘추관|1413|i3:i
+i14|로마제국 쇠망사|기번|1776|i7
+i15|역사철학 강의|헤겔|1837|p28
+i16|라틴·게르만 민족사|랑케|1824|i2:i
+i17|지중해|브로델|1949|i16:r
+#동양문학
+k1|시경|주대 전승|-600
+k2|초사|굴원 전승|-300
+k3|문선|소통|530|k1,k2
+k4|두보 시집|두보|770|k1,k3
+k5|마하바라타|비야사 전승|-300
+k6|라마야나|발미키|-300
+k7|천일야화|전승|900
+k8|겐지 이야기|무라사키 시키부|1010
+k9|삼국지연의|나관중|1400|i5
+k10|수호전|시내암|1400
+k11|서유기|오승은|1592
+k12|금병매|소소생|1610|k10
+k13|홍루몽|조설근|1791|k12:i
+k14|금오신화|김시습|1470
+k15|홍길동전|허균(전)|1610|k10:i
+k16|구운몽|김만중|1687
+k17|열하일기|박지원|1780
+k18|춘향전|판소리 전승|1800
+k19|아Q정전|루쉰|1921
+k20|설국|가와바타 야스나리|1948|k8:i
+k21|토지|박경리|1969
+#서양문학
+l1|길가메시 서사시|메소포타미아|-2000
+l2|일리아스|호메로스|-750
+l3|오디세이아|호메로스|-720|l2
+l4|오이디푸스 왕|소포클레스|-429|l2:i
+l5|시학|아리스토텔레스|-335|l4:c
+l6|아이네이스|베르길리우스|-19|l2,l3
+l7|변신 이야기|오비디우스|8|l6:i
+l8|베어울프|전승|1000
+l9|신곡|단테|1320|l6,r26:i
+l10|데카메론|보카치오|1353|l9:i
+l11|캔터베리 이야기|초서|1400|l10:i
+l12|돈키호테|세르반테스|1605
+l13|햄릿|셰익스피어|1600
+l14|실낙원|밀턴|1667|l9:i,l6,r19
+l15|캉디드|볼테르|1759|p21:r
+l16|젊은 베르테르의 슬픔|괴테|1774
+l17|파우스트|괴테|1808|l13:i,l14:i
+l19|오만과 편견|제인 오스틴|1813
+l18|프랑켄슈타인|메리 셸리|1818|l14
+l20|적과 흑|스탕달|1830
+l21|고리오 영감|발자크|1835
+l23|모비딕|멜빌|1851|l13:i,r19:i
+l22|보바리 부인|플로베르|1857|l12:i,l21:i
+l24|레 미제라블|위고|1862
+l26|죄와 벌|도스토옙스키|1866|l21:i,r23:i
+l25|전쟁과 평화|톨스토이|1869|l2:i
+l27|카라마조프 형제들|도스토옙스키|1880|l26,l17:i
+l30|잃어버린 시간을 찾아서|프루스트|1913|l21:i
+l28|변신|카프카|1915|l27:i
+l29|율리시스|조이스|1922|l3,l22:i
+l31|소리와 분노|포크너|1929|l29,l13:i
+l33|이방인|카뮈|1942|l28:i
+l32|1984|오웰|1949
+l34|고도를 기다리며|베케트|1953|l29:i
+l35|백년의 고독|마르케스|1967|l31,l12:i,k7:i
+#예술
+a1|건축 10서|비트루비우스|-20
+a3|회화론|알베르티|1435|m1:i
+a2|건축론|알베르티|1452|a1
+a4|건축 4서|팔라디오|1570|a1,a2
+a5|화성론|라모|1722
+a6|판단력비판|칸트|1790|p26
+a7|미학 강의|헤겔|1835|a6,p28
+a8|비극의 탄생|니체|1872|p29,l5:r
+a9|기술복제 시대의 예술작품|벤야민|1936|q5:i
+a10|서양미술사|곰브리치|1950
+a12|예기 악기|유가|-100|e2
+a11|악학궤범|성현 외|1493|a12:i`;
+
+const B={},D=[];let field='';
+raw.split('\n').forEach(l=>{
+  if(l[0]==='#'){D.push(field=l.slice(1));return}
+  const[i,t,a,y,p]=l.split('|');
+  B[i]={i,t,a,y:+y,d:field,p:p?p.split(',').map(x=>x.split(':')):[],k:[],n:0};
+});
+const all=Object.values(B),E=[];
+all.forEach(b=>b.p.forEach(([p,r])=>{
+  if(!B[p])return;
+  E.push([p,b.i,r||'s']);B[p].k.push(b.i);b.n++;B[p].n++;
+}));
+
+const KEY={p2:'플라톤',e2:'공자',r6:'붓다',m1:'유클리드',l2:'호메로스',p4:'아리스토텔레스',r23:'신약성서',r26:'아퀴나스',e18:'주희',p18:'데카르트',n7:'뉴턴',p25:'칸트',p28:'헤겔',q5:'마르크스',n25:'다윈',p32:'니체',n17:'아인슈타인'};
+const RG=[[60,250,'기원전'],[250,340,'1~999'],[340,430,'1000~1599'],[430,520,'1600~1799'],[520,610,'1800~1899'],[610,720,'1900~']];
+const ring=y=>y<0?0:y<1000?1:y<1600?2:y<1800?3:y<1900?4:5;
+const ORD=['서양철학','동양사상','종교','동양문학','서양문학','예술','역사','사회·심리','정치·법','경제','컴퓨터','의학','자연과학','수학'];
+const S=Math.PI*2/ORD.length,A0=-Math.PI/2+S/2;
+ORD.forEach((name,si)=>RG.forEach((rg,ri)=>{
+  const c=all.filter(b=>b.d===name&&ring(b.y)===ri).sort((a,b)=>a.y-b.y);
+  c.forEach((b,j)=>{
+    const r=rg[0]+(j+.5)/c.length*(rg[1]-rg[0]),a=A0+S*si+S*[.22,.62,.42,.82][j%4];
+    b.x=Math.cos(a)*r;b.Y=Math.sin(a)*r;
+  });
+}));
+
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
+const HELP='확대하면 책 제목이 나타납니다. 점을 누르면 앞뒤 책이 강조됩니다.';
+let W,H,base,V={x:0,y:0,z:1},sel=null,boxes=[],anim=0;
+const sx=b=>(b.x-V.x)*base*V.z+W/2,sy=b=>(b.Y-V.y)*base*V.z+H/2;
+
+function size(){
+  W=cv.clientWidth;H=cv.clientHeight;
+  const r=window.devicePixelRatio||1;
+  cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+  base=(Math.min(W,H)/2-16)/720;
+  draw();
+}
+
+function draw(){
+  const css=getComputedStyle(document.documentElement);
+  const[ink,sub,acc,anc,des,bg,line]=['ink','sub','acc','anc','des','bg','line'].map(n=>css.getPropertyValue('--'+n).trim());
+  const font=getComputedStyle(document.body).fontFamily;
+  g.clearRect(0,0,W,H);boxes=[];
+  const s=base*V.z,ox=W/2-V.x*s,oy=H/2-V.y*s;
+
+  g.strokeStyle=line;g.lineWidth=1;g.setLineDash([]);
+  [60,...RG.map(r=>r[1])].forEach(r=>{g.beginPath();g.arc(ox,oy,r*s,0,7);g.stroke()});
+  ORD.forEach((n,i)=>{
+    const a=A0+S*i;g.beginPath();
+    g.moveTo(ox+Math.cos(a)*60*s,oy+Math.sin(a)*60*s);
+    g.lineTo(ox+Math.cos(a)*720*s,oy+Math.sin(a)*720*s);g.stroke();
+  });
+
+  const near=new Set();
+  if(sel){
+    near.add(sel);
+    B[sel].p.forEach(x=>B[x[0]]&&near.add(x[0]));
+    B[sel].k.forEach(x=>near.add(x));
+    E.forEach(([p,c,r])=>{
+      if(p!==sel&&c!==sel)return;
+      g.strokeStyle=c===sel?anc:des;g.lineWidth=1.5;g.setLineDash(r==='r'?[5,4]:[]);
+      g.beginPath();g.moveTo(sx(B[p]),sy(B[p]));
+      g.quadraticCurveTo((sx(B[p])+sx(B[c]))/2*.85+ox*.15,(sy(B[p])+sy(B[c]))/2*.85+oy*.15,sx(B[c]),sy(B[c]));
+      g.stroke();
+    });
+    g.setLineDash([]);
+  }
+
+  const col=b=>!sel?(KEY[b.i]?acc:sub):b.i===sel?acc:B[sel].p.some(x=>x[0]===b.i)?anc:near.has(b.i)?des:sub;
+  all.forEach(b=>{
+    g.globalAlpha=sel&&!near.has(b.i)?.12:1;g.fillStyle=col(b);
+    g.beginPath();g.arc(sx(b),sy(b),b.i===sel?7:sel&&near.has(b.i)?5:KEY[b.i]?4:Math.min(1.5+V.z*.3,4),0,7);g.fill();
+  });
+  g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
+
+  function label(txt,x,y,color,fs,bold,extra){
+    g.font=(bold?'600 ':'400 ')+fs+'px '+font;
+    const w=g.measureText(txt).width+4,h=fs+3;
+    const spots=[[0,h*.8],[0,-h*.8],[w/2+6,0],[-w/2-6,0]];
+    if(extra)spots.push([0,h*1.9],[0,-h*1.9]);
+    for(const[dx,dy]of spots){
+      const q={x:x+dx-w/2,y:y+dy-h/2,w,h};
+      if(q.x<0||q.y<0||q.x+w>W||q.y+h>H)continue;
+      if(boxes.some(o=>q.x<o.x+o.w&&q.x+w>o.x&&q.y<o.y+o.h&&q.y+h>o.y))continue;
+      boxes.push(q);g.lineWidth=3;g.strokeStyle=bg;g.strokeText(txt,x+dx,y+dy);
+      g.fillStyle=color;g.fillText(txt,x+dx,y+dy);
+      return q;
+    }
+  }
+
+  all.filter(b=>sel?near.has(b.i):V.z<1.8?KEY[b.i]:V.z<3.2?KEY[b.i]||b.n>=3:true)
+    .sort((a,b)=>(b.i===sel)-(a.i===sel)||!!KEY[b.i]-!!KEY[a.i]||b.n-a.n)
+    .forEach(b=>{
+      const x=sx(b),y=sy(b);
+      if(x<0||y<0||x>W||y>H)return;
+      const far=!sel&&V.z<1.8;
+      const q=label(far?KEY[b.i]:b.t,x,y,sel?col(b):ink,far?13:b.i===sel?14:12,far||b.i===sel,!!sel);
+      if(!q)return;
+      q.i=b.i;
+      if(!far&&(V.z>=6||b.i===sel)){const a=label(b.a,x,q.y+q.h+2,sub,11);if(a)a.i=b.i}
+    });
+
+  if(!sel){
+    ORD.forEach((n,i)=>{const a=A0+S*(i+.5);label(n,ox+Math.cos(a)*750*s,oy+Math.sin(a)*750*s,sub,11)});
+    if(V.z>=1.3)RG.forEach(r=>label(r[2],ox,oy-(r[0]+r[1])/2*s,sub,11));
+  }
+}
+
+function go(t){
+  cancelAnimationFrame(anim);
+  const f={...V},t0=performance.now();
+  const step=now=>{
+    let k=Math.max(0,Math.min(1,(now-t0)/400));k=1-Math.pow(1-k,3);
+    for(const p in f)V[p]=f[p]+(t[p]-f[p])*k;
+    draw();
+    if(k<1)anim=requestAnimationFrame(step);
+  };
+  anim=requestAnimationFrame(step);
+}
+const clamp=z=>Math.max(.8,Math.min(14,z));
+
+function pick(i){
+  sel=i;
+  const b=B[i],before=b.p.map(x=>x[0]).filter(x=>B[x]);
+  let mx=40,my=40;
+  [...before,...b.k].forEach(x=>{mx=Math.max(mx,Math.abs(B[x].x-b.x));my=Math.max(my,Math.abs(B[x].Y-b.Y))});
+  go({x:b.x,y:b.Y,z:clamp(Math.min(5,(W/2-40)/mx/base,(H/2-30)/my/base))});
+
+  const box=$('panel');box.innerHTML='';
+  const head=document.createElement('div');head.className='row';
+  head.textContent=b.t+' · '+b.a+' · '+(b.y<0?'기원전 '+(-b.y):b.y)+'년 · '+b.d;
+  box.appendChild(head);
+  const row=(name,list,color)=>{
+    const r=document.createElement('div');r.className='row';
+    const s=document.createElement('span');s.textContent=name;s.style.color=color;r.appendChild(s);
+    list.forEach(x=>{
+      const e=document.createElement('button');
+      e.textContent=B[x].t+(B[x].d!==b.d?' · '+B[x].d:'');
+      e.onclick=()=>pick(x);r.appendChild(e);
+    });
+    if(!list.length)r.append('없음');
+    box.appendChild(r);
+  };
+  row('앞선 책',before,'var(--anc)');
+  row('뒤이은 책',b.k,'var(--des)');
+}
+
+function reset(){sel=null;$('msg').textContent='';$('panel').textContent=HELP;go({x:0,y:0,z:1})}
+
+function zoom(f,px=W/2,py=H/2){
+  cancelAnimationFrame(anim);
+  const s=base*V.z,wx=V.x+(px-W/2)/s,wy=V.y+(py-H/2)/s;
+  V.z=clamp(V.z*f);
+  const n=base*V.z;V.x=wx-(px-W/2)/n;V.y=wy-(py-H/2)/n;
+  draw();
+}
+
+const P=new Map();let moved=0;
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.onpointerdown=e=>{
+  cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);
+  moved=P.size?99:0;P.set(e.pointerId,pt(e));
+};
+cv.onpointermove=e=>{
+  const o=P.get(e.pointerId);if(!o)return;
+  const n=pt(e);
+  if(P.size===1){
+    moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);
+    V.x-=(n.x-o.x)/base/V.z;V.y-=(n.y-o.y)/base/V.z;
+    P.set(e.pointerId,n);draw();
+  }else{
+    const other=[...P].find(a=>a[0]!==e.pointerId)[1];
+    const d0=Math.hypot(o.x-other.x,o.y-other.y),d1=Math.hypot(n.x-other.x,n.y-other.y);
+    P.set(e.pointerId,n);
+    if(d0>0)zoom(d1/d0,(n.x+other.x)/2,(n.y+other.y)/2);
+  }
+};
+cv.onpointerup=e=>{
+  const p=pt(e);P.delete(e.pointerId);
+  if(moved>8||P.size)return;
+  const hit=boxes.find(q=>q.i&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h);
+  let id=hit&&hit.i;
+  if(!id){let m=20;all.forEach(b=>{const d=Math.hypot(sx(b)-p.x,sy(b)-p.y);if(d<m){m=d;id=b.i}})}
+  if(id)pick(id);else if(sel)reset();
+};
+cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoom(e.deltaY<0?1.15:.87,p.x,p.y)},{passive:false});
+
+$('zi').onclick=()=>zoom(1.6);
+$('zo').onclick=()=>zoom(.625);
+$('rs').onclick=reset;
+function search(){
+  const q=$('q').value.trim();
+  if(!q){$('msg').textContent='검색어를 입력하세요';return}
+  const h=all.find(b=>b.t===q)||all.find(b=>(b.t+' '+b.a).includes(q));
+  if(!h){$('msg').textContent='이 지도에는 아직 없는 책입니다';return}
+  $('msg').textContent='';pick(h.i);
+}
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search()};
+$('q').oninput=()=>$('msg').textContent='';
+
+window.addEventListener('resize',size);
+$('panel').textContent=HELP;
+size();
+</script>
+</body>
+</html>
